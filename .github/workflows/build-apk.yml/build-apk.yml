@@ -2,15 +2,20 @@
 name: Build AIR GUARD APK
 
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -36,5 +41,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: AIR-GUARD-APK
-          path: AirGuard_Android_Project/app/build/outputs/apk/debug/app-debug.apk
+          path: AirGuard_Android_Project/**/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
 
