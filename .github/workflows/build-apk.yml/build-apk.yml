@@ -56,10 +56,22 @@ jobs:
           echo "APK found: $APK_PATH"
           cp "$APK_PATH" AIR-GUARD.apk
 
+      
+      - name: Find and prepare APK
+        run: |
+          APK_PATH=$(find . -type f -name "*.apk" -path "*/build/outputs/apk/*" | head -n 1)
+
+          if [ -z "$APK_PATH" ]; then
+            echo "APK not found!"
+            find . -type f
+            exit 1
+          fi
+
+          cp "$APK_PATH" AIR-GUARD.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: AIR-GUARD-APK
           path: AIR-GUARD.apk
           if-no-files-found: error
-          retention-days: 7
