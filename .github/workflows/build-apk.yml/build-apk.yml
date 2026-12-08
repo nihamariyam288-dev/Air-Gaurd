@@ -29,20 +29,37 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract project
-        run: unzip -q AirGuard_Android_Project.zip -d .
+      - name: Extract Android project
+        run: |
+          unzip -q AirGuard_Android_Project.zip -d .
+
+      - name: Check project folder
+        run: |
+          ls -la
+          ls -la AirGuard_Android_Project
 
       - name: Build APK
         run: |
           cd AirGuard_Android_Project
           gradle assembleDebug
 
+      - name: Find and prepare APK
+        run: |
+          APK_PATH=$(find . -type f -name "*.apk" -path "*/build/outputs/apk/*" | head -n 1)
+
+          if [ -z "$APK_PATH" ]; then
+            echo "ERROR: APK file not found!"
+            find . -type d -path "*/build/outputs/*"
+            exit 1
+          fi
+
+          echo "APK found: $APK_PATH"
+          cp "$APK_PATH" AIR-GUARD.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: AIR-GUARD-APK
-          path: AirGuard_Android_Project/**/build/outputs/apk/**/*.apk
+          path: AIR-GUARD.apk
           if-no-files-found: error
           retention-days: 7
-
-
